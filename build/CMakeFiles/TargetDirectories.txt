@@ -1,0 +1,3 @@
+D:/github/cangjie/build/CMakeFiles/CangjieTSF.dir
+D:/github/cangjie/build/CMakeFiles/ALL_BUILD.dir
+D:/github/cangjie/build/CMakeFiles/ZERO_CHECK.dir
