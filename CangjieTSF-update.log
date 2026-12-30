@@ -1,0 +1,339 @@
+2026-12-30 19:14:56 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 19:14:57 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 19:14:57 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 19:14:59 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 19:14:59 更新尚未完成（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 19:14:59 已設定下次登入自動續裝（HKCU Run）。
+2026-12-30 19:14:59 DLL 被鎖定或註冊未完成，將於下次登入自動續裝。
+2026-12-30 19:15:03 使用者確認登出。
+2026-12-30 19:15:36 登入後續裝開始。
+2026-12-30 19:15:36 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:36 更新尚未完成（第 1/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:38 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:38 更新尚未完成（第 2/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:40 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:40 更新尚未完成（第 3/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:42 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:42 更新尚未完成（第 4/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:44 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:44 更新尚未完成（第 5/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:46 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:46 更新尚未完成（第 6/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:48 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:49 更新尚未完成（第 7/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:51 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:51 更新尚未完成（第 8/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:53 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:53 更新尚未完成（第 9/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:55 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:55 更新尚未完成（第 10/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:57 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:57 更新尚未完成（第 11/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:15:59 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:15:59 更新尚未完成（第 12/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:16:01 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:16:01 更新尚未完成（第 13/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:16:03 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:16:03 更新尚未完成（第 14/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:16:05 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:16:05 更新尚未完成（第 15/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:16:05 仍被鎖定或註冊失敗，下次登入將再次嘗試。
+2026-12-30 19:17:20 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 19:17:20 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 19:17:20 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 19:17:22 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 19:17:22 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:17:22 新版 DLL 複製與註冊成功；已移除自動續裝項目。
+2026-12-30 19:17:22 安裝完成。
+2026-12-30 19:17:28 使用者確認登出。
+2026-12-30 19:31:22 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 19:31:22 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 19:31:22 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 19:31:24 失敗：Command '['C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe', '--build', 'D:\\github\\cangjie\\build', '--config', 'Release']' returned non-zero exit status 1.
+2026-12-30 19:33:07 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 19:33:08 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 19:33:08 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 19:33:11 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 19:33:11 更新尚未完成（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 19:33:11 已設定下次登入自動續裝（HKCU Run）。
+2026-12-30 19:33:11 DLL 被鎖定或註冊未完成，將於下次登入自動續裝。
+2026-12-30 19:33:17 使用者確認登出。
+2026-12-30 19:33:53 登入後續裝開始。
+2026-12-30 19:33:53 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:33:53 更新尚未完成（第 1/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:33:55 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:33:55 更新尚未完成（第 2/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:33:57 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:33:57 更新尚未完成（第 3/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:33:59 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:33:59 更新尚未完成（第 4/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:01 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:01 更新尚未完成（第 5/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:03 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:03 更新尚未完成（第 6/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:05 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:05 更新尚未完成（第 7/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:07 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:08 更新尚未完成（第 8/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:10 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:10 更新尚未完成（第 9/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:12 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:12 更新尚未完成（第 10/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:14 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:14 更新尚未完成（第 11/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:16 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:16 更新尚未完成（第 12/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:18 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:18 更新尚未完成（第 13/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:20 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:20 更新尚未完成（第 14/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:22 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:34:22 更新尚未完成（第 15/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:34:22 仍被鎖定或註冊失敗，下次登入將再次嘗試。
+2026-12-30 19:35:27 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 19:35:27 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 19:35:28 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 19:35:28 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 19:35:28 更新尚未完成（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 19:35:28 已設定下次登入自動續裝（HKCU Run）。
+2026-12-30 19:35:28 DLL 被鎖定或註冊未完成，將於下次登入自動續裝。
+2026-12-30 19:35:35 使用者確認登出。
+2026-12-30 19:36:11 登入後續裝開始。
+2026-12-30 19:36:11 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:11 更新尚未完成（第 1/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:13 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:13 更新尚未完成（第 2/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:15 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:15 更新尚未完成（第 3/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:17 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:17 更新尚未完成（第 4/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:19 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:19 更新尚未完成（第 5/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:21 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:21 更新尚未完成（第 6/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:23 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:23 更新尚未完成（第 7/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:25 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:25 更新尚未完成（第 8/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:27 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:27 更新尚未完成（第 9/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:29 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:29 更新尚未完成（第 10/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:31 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:32 更新尚未完成（第 11/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:34 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:34 更新尚未完成（第 12/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:36 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:36 更新尚未完成（第 13/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:38 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:38 更新尚未完成（第 14/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:40 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:36:40 更新尚未完成（第 15/15 次）：Command '['C:\\WINDOWS\\System32\\regsvr32.exe', '/s', 'D:\\github\\cangjie\\CangjieTSF.dll']' returned non-zero exit status 5.
+2026-12-30 19:36:40 仍被鎖定或註冊失敗，下次登入將再次嘗試。
+2026-12-30 19:41:22 登入後續裝開始。
+2026-12-30 19:41:22 DLL 複製成功：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:41:22 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:41:22 新版 DLL 複製與註冊成功；已移除自動續裝項目。
+2026-12-30 19:41:22 續裝完成。建議重新登入以確保所有程式載入新版。
+2026-12-30 19:54:08 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 19:54:08 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 19:54:08 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 19:54:11 失敗：Command '['C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe', '--build', 'D:\\github\\cangjie\\build', '--config', 'Release']' returned non-zero exit status 1.
+2026-12-30 19:56:59 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 19:57:00 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 19:57:00 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 19:57:03 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 19:57:03 DLL 仍被占用（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 19:57:03 已設定下次登入自動續裝（HKCU Run）。
+2026-12-30 19:57:03 DLL 被鎖定或註冊未完成，將於下次登入要求 UAC 並續裝。
+2026-12-30 19:57:15 使用者確認登出。
+2026-12-30 19:57:48 登入後續裝開始。
+2026-12-30 19:57:48 登入續裝未取得系統管理員權限，現在要求 UAC。
+2026-12-30 19:57:51 已啟動系統管理員續裝程序；實際結果請查看更新紀錄。
+2026-12-30 19:57:52 登入後續裝開始。
+2026-12-30 19:57:52 DLL 複製成功：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:57:52 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 19:57:52 新版 DLL 複製與註冊成功；已移除自動續裝項目。
+2026-12-30 19:57:52 續裝完成。建議重新登入以確保所有程式載入新版。
+2026-12-30 20:29:20 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 20:29:21 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 20:29:21 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 20:29:24 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 20:29:24 DLL 仍被占用（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:29:24 已設定下次登入自動續裝（HKCU Run）。
+2026-12-30 20:29:24 DLL 被鎖定或註冊未完成，將於下次登入要求 UAC 並續裝。
+2026-12-30 20:29:27 使用者確認登出。
+2026-12-30 20:32:14 登入後續裝開始。
+2026-12-30 20:32:14 登入續裝未取得系統管理員權限，現在要求 UAC。
+2026-12-30 20:32:17 已啟動系統管理員續裝程序；實際結果請查看更新紀錄。
+2026-12-30 20:32:17 登入後續裝開始。
+2026-12-30 20:32:17 DLL 仍被占用（第 1/8 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:32:19 DLL 仍被占用（第 2/8 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:32:21 DLL 仍被占用（第 3/8 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:32:23 DLL 仍被占用（第 4/8 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:32:25 DLL 仍被占用（第 5/8 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:32:27 DLL 仍被占用（第 6/8 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:32:29 DLL 仍被占用（第 7/8 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:32:31 DLL 仍被占用（第 8/8 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:32:31 續裝失敗，已停止登入自動重試；請查看本紀錄並手動執行 --finish-update。
+2026-12-30 20:34:05 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 20:34:06 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 20:34:06 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 20:34:07 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 20:34:07 DLL 仍被占用（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:34:07 已設定下次登入自動續裝（HKCU Run）。
+2026-12-30 20:34:07 DLL 被鎖定或註冊未完成，將於下次登入要求 UAC 並續裝。
+2026-12-30 20:38:47 使用者選擇稍後登出。
+2026-12-30 20:39:21 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 20:39:22 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 20:39:22 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 20:39:24 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 20:39:24 DLL 被占用（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:39:24 已設定下次登入自動續裝。
+2026-12-30 20:39:29 已暫時停用 CangjieTSF TIP，保留其他輸入法；新增/確保英文鍵盤作為備援。
+2026-12-30 20:39:29 已停用倉頡並安排登入續裝。
+2026-12-30 20:39:33 使用者確認登出。
+2026-12-30 20:39:33 執行：shutdown /l
+2026-12-30 20:40:10 登入後續裝開始。
+2026-12-30 20:40:13 已啟動管理員續裝程序，請查看更新紀錄確認結果。
+2026-12-30 20:40:14 登入後續裝開始。
+2026-12-30 20:40:14 DLL 複製成功：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 20:40:14 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 20:40:15 已恢復原本的 CangjieTSF 輸入法設定。
+2026-12-30 20:40:15 新版 DLL 安裝與輸入法恢復完成。
+2026-12-30 20:40:15 續裝完成；建議重新登入以載入新版。
+2026-12-30 20:48:04 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 20:48:04 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 20:48:05 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 20:48:08 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 20:48:08 DLL 被占用（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 20:48:08 已設定下次登入自動續裝。
+2026-12-30 20:48:13 已暫時停用 CangjieTSF TIP，保留其他輸入法；新增/確保英文鍵盤作為備援。
+2026-12-30 20:48:13 已停用倉頡並安排登入續裝。
+2026-12-30 20:48:17 使用者確認登出。
+2026-12-30 20:48:17 執行：shutdown /l
+2026-12-30 20:48:51 登入後續裝開始。
+2026-12-30 20:48:53 已啟動管理員續裝程序，請查看更新紀錄確認結果。
+2026-12-30 20:48:54 登入後續裝開始。
+2026-12-30 20:48:54 DLL 複製成功：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 20:48:54 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 20:48:55 已恢復原本的 CangjieTSF 輸入法設定。
+2026-12-30 20:48:55 新版 DLL 安裝與輸入法恢復完成。
+2026-12-30 20:48:55 續裝完成；建議重新登入以載入新版。
+2026-12-30 21:07:28 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 21:07:29 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 21:07:29 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 21:07:32 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.09 (CangjieTSF.pending.dll)
+2026-12-30 21:07:32 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 21:07:32 DLL 被占用（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 21:07:32 已設定下次登入自動續裝。
+2026-12-30 21:07:37 已暫時停用 CangjieTSF TIP，保留其他輸入法；新增/確保英文鍵盤作為備援。
+2026-12-30 21:07:37 已停用倉頡並安排登入續裝。
+2026-12-30 21:07:41 使用者確認登出。
+2026-12-30 21:07:41 執行：shutdown /l
+2026-12-30 21:08:15 登入後續裝開始。
+2026-12-30 21:08:17 已啟動管理員續裝程序，請查看更新紀錄確認結果。
+2026-12-30 21:08:18 登入後續裝開始。
+2026-12-30 21:08:18 DLL 複製成功：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:08:18 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:08:18 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.09 (CangjieTSF.dll)
+2026-12-30 21:08:18 SHA256 一致：暫存 DLL = 已安裝 DLL
+2026-12-30 21:08:18 COM 註冊路徑確認：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:08:18 磁碟版本、SHA256 與 COM 註冊均已驗證；程序實際載入須待啟用後查閱版本紀錄。
+2026-12-30 21:08:19 已恢復原本的 CangjieTSF 輸入法設定。
+2026-12-30 21:08:19 新版 DLL 安裝與輸入法恢復完成。
+2026-12-30 21:08:19 續裝完成；建議重新登入以載入新版。
+2026-12-30 21:09:24 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.09 (CangjieTSF.dll)
+2026-12-30 21:09:24 COM 路徑：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:09:24 執行紀錄包含版本標記：CangjieTSF-Version:2026.12.30.09: 0x00000000
+2026-12-30 21:09:24 注意：請確認該紀錄是在本次登入後，於目標程式啟用輸入法時新增。
+2026-12-30 21:15:21 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 21:15:21 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 21:15:22 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 21:15:25 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.10 (CangjieTSF.pending.dll)
+2026-12-30 21:15:25 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 21:15:25 DLL 被占用（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 21:15:25 已設定下次登入自動續裝。
+2026-12-30 21:15:29 已暫時停用 CangjieTSF TIP，保留其他輸入法；新增/確保英文鍵盤作為備援。
+2026-12-30 21:15:29 已停用倉頡並安排登入續裝。
+2026-12-30 21:15:32 使用者確認登出。
+2026-12-30 21:15:32 執行：shutdown /l
+2026-12-30 21:16:10 登入後續裝開始。
+2026-12-30 21:16:13 已啟動管理員續裝程序，請查看更新紀錄確認結果。
+2026-12-30 21:16:14 登入後續裝開始。
+2026-12-30 21:16:14 DLL 複製成功：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:16:14 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:16:14 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.10 (CangjieTSF.dll)
+2026-12-30 21:16:14 SHA256 一致：暫存 DLL = 已安裝 DLL
+2026-12-30 21:16:14 COM 註冊路徑確認：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:16:14 磁碟版本、SHA256 與 COM 註冊均已驗證；程序實際載入須待啟用後查閱版本紀錄。
+2026-12-30 21:16:15 已恢復原本的 CangjieTSF 輸入法設定。
+2026-12-30 21:16:15 新版 DLL 安裝與輸入法恢復完成。
+2026-12-30 21:16:15 續裝完成；建議重新登入以載入新版。
+2026-12-30 21:16:35 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.10 (CangjieTSF.dll)
+2026-12-30 21:16:35 COM 路徑：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:16:35 執行紀錄包含版本標記：CangjieTSF-Version:2026.12.30.10: 0x00000000
+2026-12-30 21:16:35 注意：請確認該紀錄是在本次登入後，於目標程式啟用輸入法時新增。
+2026-12-30 21:24:41 失敗：DLL 沒有預期版本標記 CangjieTSF-Version:2026.12.30.11：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:24:45 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 21:24:45 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 21:24:46 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 21:24:49 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.11 (CangjieTSF.pending.dll)
+2026-12-30 21:24:49 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 21:24:49 DLL 被占用（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 21:24:49 已設定下次登入自動續裝。
+2026-12-30 21:24:54 已暫時停用 CangjieTSF TIP，保留其他輸入法；新增/確保英文鍵盤作為備援。
+2026-12-30 21:24:54 已停用倉頡並安排登入續裝。
+2026-12-30 21:24:57 使用者確認登出。
+2026-12-30 21:24:57 執行：shutdown /l
+2026-12-30 21:25:34 登入後續裝開始。
+2026-12-30 21:25:38 已啟動管理員續裝程序，請查看更新紀錄確認結果。
+2026-12-30 21:25:38 登入後續裝開始。
+2026-12-30 21:25:38 DLL 複製成功：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:25:38 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:25:39 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.11 (CangjieTSF.dll)
+2026-12-30 21:25:39 SHA256 一致：暫存 DLL = 已安裝 DLL
+2026-12-30 21:25:39 COM 註冊路徑確認：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:25:39 磁碟版本、SHA256 與 COM 註冊均已驗證；程序實際載入須待啟用後查閱版本紀錄。
+2026-12-30 21:25:40 已恢復原本的 CangjieTSF 輸入法設定。
+2026-12-30 21:25:40 新版 DLL 安裝與輸入法恢復完成。
+2026-12-30 21:25:40 續裝完成；建議重新登入以載入新版。
+2026-12-30 21:36:05 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 21:36:05 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 21:36:06 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 21:36:07 失敗：DLL 沒有預期版本標記 CangjieTSF-Version:2026.12.30.12：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 21:36:22 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 21:36:22 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 21:36:23 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 21:36:24 失敗：DLL 沒有預期版本標記 CangjieTSF-Version:2026.12.30.12：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 21:39:14 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 21:39:15 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 21:39:15 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 21:39:16 失敗：DLL 沒有預期版本標記 CangjieTSF-Version:2026.12.30.12：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 21:43:06 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 21:43:06 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 21:43:07 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 21:43:08 失敗：DLL 沒有預期版本標記 CangjieTSF-Version:2026.12.30.13：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 21:50:16 執行：C:\Users\fhope\AppData\Local\Programs\Python\Python313\python.exe D:\github\cangjie\prepare_dictionary.py D:\github\cangjie\Cangjie5_TC.txt D:\github\cangjie\BIAU1.TXT
+2026-12-30 21:50:17 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -S D:\github\cangjie -B D:\github\cangjie\build -G "Visual Studio 18 2026" -A x64
+2026-12-30 21:50:17 執行："C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" --build D:\github\cangjie\build --config Release
+2026-12-30 21:50:20 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.13 (CangjieTSF.pending.dll)
+2026-12-30 21:50:20 已暫存新版 DLL：D:\github\cangjie\CangjieTSF.pending.dll
+2026-12-30 21:50:20 DLL 被占用（第 1/1 次）：[WinError 32] 程序無法存取檔案，因為檔案正由另一個程序使用。
+2026-12-30 21:50:20 已設定下次登入自動續裝。
+2026-12-30 21:50:25 已暫時停用 CangjieTSF TIP，保留其他輸入法；新增/確保英文鍵盤作為備援。
+2026-12-30 21:50:25 已停用倉頡並安排登入續裝。
+2026-12-30 21:50:28 使用者確認登出。
+2026-12-30 21:50:28 執行：shutdown /l
+2026-12-30 21:51:01 登入後續裝開始。
+2026-12-30 21:51:03 已啟動管理員續裝程序，請查看更新紀錄確認結果。
+2026-12-30 21:51:04 登入後續裝開始。
+2026-12-30 21:51:04 DLL 複製成功：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:51:04 執行：C:\WINDOWS\System32\regsvr32.exe /s D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:51:05 DLL 版本標記確認：CangjieTSF-Version:2026.12.30.13 (CangjieTSF.dll)
+2026-12-30 21:51:05 SHA256 一致：暫存 DLL = 已安裝 DLL
+2026-12-30 21:51:05 COM 註冊路徑確認：D:\github\cangjie\CangjieTSF.dll
+2026-12-30 21:51:05 磁碟版本、SHA256 與 COM 註冊均已驗證；程序實際載入須待啟用後查閱版本紀錄。
+2026-12-30 21:51:06 已恢復原本的 CangjieTSF 輸入法設定。
+2026-12-30 21:51:06 新版 DLL 安裝與輸入法恢復完成。
+2026-12-30 21:51:06 續裝完成；建議重新登入以載入新版。

@@ -1,5 +1,7 @@
-﻿#include <windows.h>
+#include <windows.h>
 #include <msctf.h>
+#include <oleauto.h>
+#include <ocidl.h>
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -10,12 +12,14 @@
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "uuid.lib")
 #pragma comment(lib, "advapi32.lib")
+#pragma comment(lib, "oleaut32.lib")
 
 static HMODULE g_module = nullptr;
 static LONG g_objects = 0, g_locks = 0;
 static const CLSID CLSID_Cangjie = {0x9b9b08f5,0x8f51,0x4a6d,{0x9a,0x8b,0xb4,0xe9,0x61,0x77,0x02,0x91}};
 static const GUID GUID_Profile = {0x24dd97cc,0x9e81,0x4eb7,{0x88,0x70,0xb6,0x53,0x92,0xe3,0x6c,0x12}};
 static constexpr LANGID LANG_ZHTW = 0x0404;
+static constexpr const wchar_t* CANGJIE_VERSION = L"CangjieTSF-Version:2026.12.30.13";
 
 static std::wstring ModulePath() {
  wchar_t p[MAX_PATH]{};
@@ -80,13 +84,35 @@ static void LogCommit(const wchar_t* stage,HRESULT hr){
  if(count>0){DWORD written=0;WriteFile(h,line,(DWORD)(count*sizeof(wchar_t)),&written,nullptr);}
  CloseHandle(h);
 }
+// Diagnostics are UTF-16LE, appended to the existing log file.
+static void LogKeyEvent(const wchar_t* stage, WPARAM vk, LPARAM lp,
+                        BOOL eaten, bool held, bool chord, bool english){
+ wchar_t temp[MAX_PATH]{};
+ DWORD n=GetTempPathW(MAX_PATH,temp);
+ if(!n||n>=MAX_PATH)return;
+ std::wstring path=std::wstring(temp)+L"CangjieTSF-input.log";
+ HANDLE h=CreateFileW(path.c_str(),FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,
+                      nullptr,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(h==INVALID_HANDLE_VALUE)return;
+ wchar_t line[256]{};
+ int count=swprintf_s(line,L"%s vk=%04X scan=%02X eaten=%d held=%d chord=%d english=%d\r\n",
+  stage,(unsigned int)vk,(unsigned int)((static_cast<unsigned long>(lp)>>16)&0xff),
+  (int)eaten,(int)held,(int)chord,(int)english);
+ if(count>0){DWORD written=0;WriteFile(h,line,(DWORD)(count*sizeof(wchar_t)),&written,nullptr);}
+ CloseHandle(h);
+}
+static bool IsLeftShiftKey(WPARAM vk, LPARAM lp){
+ if(vk==VK_LSHIFT)return true;
+ if(vk!=VK_SHIFT)return false;
+ return ((static_cast<unsigned long>(lp)>>16)&0xff)==0x2a;
+}
 static wchar_t Punctuation(WPARAM vk){
  switch(vk){
  case VK_OEM_COMMA:return (GetKeyState(VK_SHIFT)&0x8000)?L'「':L'，';
  case VK_OEM_PERIOD:return (GetKeyState(VK_SHIFT)&0x8000)?L'」':L'。';
  case VK_OEM_2:return L'、';
- case VK_OEM_1:return L'；';
- case VK_OEM_7:return (GetKeyState(VK_SHIFT)&0x8000)?L'：':L'「';
+ case VK_OEM_1:return (GetKeyState(VK_SHIFT)&0x8000)?L'：':L'；';
+ case VK_OEM_7:return L'、';
  case VK_OEM_4:return L'【';
  case VK_OEM_6:return L'】';
  default:return 0;
@@ -116,6 +142,81 @@ static void RegisterCandidateWindow(){
   wc.lpszClassName=L"CangjieTSFPopup";RegisterClassW(&wc);
  });
 }
+// Windows 8+ recognizes GUID_LBI_INPUTMODE as the language bar input-mode item.
+// SDK headers may not expose this identifier; define the documented Windows GUID locally.
+static const GUID CANGJIE_GUID_LBI_INPUTMODE = {0x2c77a81e,0x41cc,0x4178,{0xa3,0xa7,0x5f,0x8a,0x98,0x75,0x68,0xe6}};
+class ModeButton final : public ITfLangBarItemButton, public ITfSource {
+ LONG refs=1;
+ ITfLangBarItemSink* sink=nullptr;
+ DWORD cookie=0;
+ bool english=false;
+ void* clickContext=nullptr;
+ void (*clickCallback)(void*)=nullptr;
+ HICON MakeIcon() const {
+  HDC screen=GetDC(nullptr);
+  if(!screen)return nullptr;
+  HDC dc=CreateCompatibleDC(screen);
+  HBITMAP color=CreateCompatibleBitmap(screen,32,32);
+  HBITMAP mask=CreateBitmap(32,32,1,1,nullptr);
+  if(!dc||!color||!mask){if(dc)DeleteDC(dc);if(color)DeleteObject(color);if(mask)DeleteObject(mask);ReleaseDC(nullptr,screen);return nullptr;}
+  auto old=(HBITMAP)SelectObject(dc,color);
+  RECT rect{0,0,32,32};
+  HBRUSH bg=CreateSolidBrush(english?RGB(52,95,165):RGB(26,125,95));
+  FillRect(dc,&rect,bg);DeleteObject(bg);
+  SetBkMode(dc,TRANSPARENT);SetTextColor(dc,RGB(255,255,255));
+  HFONT font=CreateFontW(-25,0,0,0,FW_BOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
+   OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH,L"Microsoft JhengHei UI");
+  HFONT oldFont=(HFONT)SelectObject(dc,font);
+  DrawTextW(dc,english?L"英":L"倉",1,&rect,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);
+  SelectObject(dc,oldFont);DeleteObject(font);SelectObject(dc,old);
+  DeleteDC(dc);ReleaseDC(nullptr,screen);
+  ICONINFO ii{};ii.fIcon=TRUE;ii.hbmColor=color;ii.hbmMask=mask;
+  HICON icon=CreateIconIndirect(&ii);
+  DeleteObject(color);DeleteObject(mask);
+  return icon;
+ }
+public:
+ ~ModeButton(){if(sink)sink->Release();}
+ void SetEnglish(bool value){english=value;if(sink){HRESULT hr=sink->OnUpdate(TF_LBI_ICON|TF_LBI_TEXT);LogCommit(L"LangBar OnUpdate",hr);}}
+ void SetClickHandler(void* context,void (*callback)(void*)){clickContext=context;clickCallback=callback;}
+ STDMETHODIMP QueryInterface(REFIID iid,void** ppv) override {
+  if(!ppv)return E_POINTER;*ppv=nullptr;
+  if(iid==IID_IUnknown||iid==IID_ITfLangBarItem||iid==IID_ITfLangBarItemButton)
+   *ppv=static_cast<ITfLangBarItemButton*>(this);
+  else if(iid==IID_ITfSource)*ppv=static_cast<ITfSource*>(this);
+  else return E_NOINTERFACE;
+  AddRef();return S_OK;
+ }
+ STDMETHODIMP_(ULONG) AddRef() override{return InterlockedIncrement(&refs);}
+ STDMETHODIMP_(ULONG) Release() override{ULONG n=InterlockedDecrement(&refs);if(!n)delete this;return n;}
+ STDMETHODIMP GetInfo(TF_LANGBARITEMINFO* info) override {
+  if(!info)return E_POINTER;*info={};
+  info->clsidService=CLSID_Cangjie;info->guidItem=CANGJIE_GUID_LBI_INPUTMODE;
+  info->dwStyle=TF_LBI_STYLE_BTN_BUTTON;
+  LogCommit(L"LangBar GetInfo",S_OK);
+  wcscpy_s(info->szDescription,L"倉頡五代 - 倉／英");return S_OK;
+ }
+ STDMETHODIMP GetStatus(DWORD* status) override{if(!status)return E_POINTER;*status=0;LogCommit(L"LangBar GetStatus",S_OK);return S_OK;}
+ STDMETHODIMP Show(BOOL show) override{LogCommit(show?L"LangBar Show TRUE":L"LangBar Show FALSE",S_OK);return S_OK;}
+ STDMETHODIMP GetTooltipString(BSTR* text) override{if(!text)return E_POINTER;*text=SysAllocString(english?L"英文輸入":L"倉頡輸入");return *text?S_OK:E_OUTOFMEMORY;}
+ STDMETHODIMP OnClick(TfLBIClick,POINT,const RECT*) override{if(clickCallback)clickCallback(clickContext);return S_OK;}
+ STDMETHODIMP InitMenu(ITfMenu*) override{return S_OK;}
+ STDMETHODIMP OnMenuSelect(UINT) override{return S_OK;}
+ STDMETHODIMP GetIcon(HICON* icon) override{if(!icon)return E_POINTER;*icon=MakeIcon();LogCommit(L"LangBar GetIcon",*icon?S_OK:E_OUTOFMEMORY);return *icon?S_OK:E_OUTOFMEMORY;}
+ STDMETHODIMP GetText(BSTR* text) override{if(!text)return E_POINTER;*text=SysAllocString(english?L"英":L"倉");LogCommit(L"LangBar GetText",*text?S_OK:E_OUTOFMEMORY);return *text?S_OK:E_OUTOFMEMORY;}
+ STDMETHODIMP AdviseSink(REFIID iid,IUnknown* unknown,DWORD* outCookie) override {
+  if(!unknown||!outCookie)return E_POINTER;
+  if(iid!=IID_ITfLangBarItemSink)return E_NOINTERFACE;
+  if(sink)return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
+  HRESULT hr=unknown->QueryInterface(IID_PPV_ARGS(&sink));
+  if(FAILED(hr))return hr;
+  *outCookie=cookie=1;LogCommit(L"LangBar AdviseSink",S_OK);return S_OK;
+ }
+ STDMETHODIMP UnadviseSink(DWORD value) override {
+  if(!sink||value!=cookie)return HRESULT_FROM_WIN32(ERROR_NOT_FOUND);
+  sink->Release();sink=nullptr;cookie=0;return S_OK;
+ }
+};
 class TextService;
 class CommitSession final : public ITfEditSession {
  LONG refs=1;
@@ -137,9 +238,10 @@ class TextService final : public ITfTextInputProcessor, public ITfKeyEventSink {
  TfClientId client=TF_CLIENTID_NULL;
  std::wstring buffer;
  bool englishMode=false;
- bool shiftPressed=false;
- bool shiftChord=false;
  bool leftShiftHeld=false;
+ bool shiftChord=false;
+ ModeButton* modeButton=nullptr;
+ ITfLangBarItemMgr* langbar=nullptr;
  size_t page=0;
  std::vector<Entry> candidates;
  HWND popup=nullptr;
@@ -164,12 +266,12 @@ class TextService final : public ITfTextInputProcessor, public ITfKeyEventSink {
   ShowPopup();
  }
  void Clear(){buffer.clear();candidates.clear();page=0;ShowPopup();}
+ void ToggleEnglish(){englishMode=!englishMode;Clear();if(modeButton)modeButton->SetEnglish(englishMode);LogCommit(L"EnglishMode",englishMode?S_OK:S_FALSE);}
+ static void OnModeButtonClick(void* context){static_cast<TextService*>(context)->ToggleEnglish();}
  bool IsHandled(WPARAM vk) const {
-  if(vk==VK_SHIFT || vk==VK_LSHIFT)return true;
-  if(vk==VK_RSHIFT)return false;
   if(englishMode)return false;
   if((GetKeyState(VK_CONTROL)&0x8000)||(GetKeyState(VK_MENU)&0x8000))return false;
-  if((vk==VK_OEM_7||vk==VK_OEM_COMMA||vk==VK_OEM_PERIOD) && (GetKeyState(VK_SHIFT)&0x8000))return true;
+  if((vk==VK_OEM_1||vk==VK_OEM_COMMA||vk==VK_OEM_PERIOD) && (GetKeyState(VK_SHIFT)&0x8000))return true;
   if(GetKeyState(VK_SHIFT)&0x8000)return false;
   if(Punctuation(vk))return true;
   if(vk>='A'&&vk<='Y')return true;
@@ -206,6 +308,8 @@ public:
  STDMETHODIMP_(ULONG) Release() override{auto n=InterlockedDecrement(&refs);if(!n)delete this;return n;}
  STDMETHODIMP Activate(ITfThreadMgr* tm,TfClientId id) override {
   if(!tm)return E_INVALIDARG;
+  LogCommit(CANGJIE_VERSION,S_OK);
+  OutputDebugStringW(CANGJIE_VERSION);
   mgr=tm;mgr->AddRef();client=id;
   LoadDictionary();
   RegisterCandidateWindow();
@@ -213,13 +317,28 @@ public:
    L"CangjieTSFPopup",L"",WS_POPUP|WS_BORDER,0,0,350,265,nullptr,nullptr,g_module,&popupText);
   ITfKeystrokeMgr* keys=nullptr;
   HRESULT hr=mgr->QueryInterface(IID_PPV_ARGS(&keys));
+  LogCommit(L"KeystrokeMgr QueryInterface",hr);
   if(SUCCEEDED(hr)){
    hr=keys->AdviseKeyEventSink(client,this,TRUE);
+   LogCommit(L"AdviseKeyEventSink",hr);
    keys->Release();
+  }
+  if(SUCCEEDED(hr)){
+   HRESULT barHr=mgr->QueryInterface(IID_PPV_ARGS(&langbar));
+   LogCommit(L"LangBarItemMgr",barHr);
+   if(SUCCEEDED(barHr)){
+    modeButton=new ModeButton();
+    modeButton->SetClickHandler(this,&TextService::OnModeButtonClick);
+    barHr=langbar->AddItem(modeButton);
+    LogCommit(L"LangBar AddItem",barHr);
+    if(FAILED(barHr)){modeButton->Release();modeButton=nullptr;langbar->Release();langbar=nullptr;}
+   }
   }
   return hr;
  }
  STDMETHODIMP Deactivate() override {
+  if(langbar){if(modeButton)langbar->RemoveItem(modeButton);langbar->Release();langbar=nullptr;}
+  if(modeButton){modeButton->Release();modeButton=nullptr;}
   if(mgr){
    ITfKeystrokeMgr* keys=nullptr;
    if(SUCCEEDED(mgr->QueryInterface(IID_PPV_ARGS(&keys)))){
@@ -231,40 +350,48 @@ public:
   Clear();if(popup){DestroyWindow(popup);popup=nullptr;}
   return S_OK;
  }
- STDMETHODIMP OnSetFocus(BOOL focus) override{if(!focus){Clear();leftShiftHeld=false;shiftChord=false;}return S_OK;}
- // Required sixth ITfKeyEventSink method (fixes C2259).
+ STDMETHODIMP OnSetFocus(BOOL focus) override{
+  LogCommit(focus?L"OnSetFocus TRUE":L"OnSetFocus FALSE",S_OK);
+  if(!focus){Clear();leftShiftHeld=false;shiftChord=false;}return S_OK;
+ }
+ // Left Shift alone toggles; Shift combined with any other key does not.
  STDMETHODIMP OnPreservedKey(ITfContext*,REFGUID,BOOL* eaten) override {
   if(!eaten)return E_POINTER;
-  *eaten=FALSE;return S_OK;
+  *eaten=FALSE;
+  return S_OK;
  }
  STDMETHODIMP OnTestKeyDown(ITfContext*,WPARAM vk,LPARAM lp,BOOL* eaten) override {
   if(!eaten)return E_POINTER;
-  bool left=(vk==VK_LSHIFT)||(vk==VK_SHIFT&&((lp>>16)&0xff)==0x2a);
-  if(left){*eaten=TRUE;return S_OK;}
-  if(leftShiftHeld)shiftChord=true;
-  *eaten=IsHandled(vk)?TRUE:FALSE;return S_OK;
+  *eaten=IsLeftShiftKey(vk,lp)?TRUE:IsHandled(vk)?TRUE:FALSE;
+  LogKeyEvent(L"TestDown",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
+  return S_OK;
  }
  STDMETHODIMP OnTestKeyUp(ITfContext*,WPARAM vk,LPARAM lp,BOOL* eaten) override {
   if(!eaten)return E_POINTER;
-  *eaten=((vk==VK_LSHIFT)||(vk==VK_SHIFT&&((lp>>16)&0xff)==0x2a))?TRUE:FALSE;
+  *eaten=IsLeftShiftKey(vk,lp)?TRUE:FALSE;
+  LogKeyEvent(L"TestUp",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
   return S_OK;
  }
  STDMETHODIMP OnKeyUp(ITfContext*,WPARAM vk,LPARAM lp,BOOL* eaten) override {
   if(!eaten)return E_POINTER;
-  bool left=(vk==VK_LSHIFT)||(vk==VK_SHIFT&&((lp>>16)&0xff)==0x2a);
-  *eaten=left?TRUE:FALSE;
-  if(left){
-   if(leftShiftHeld&&!shiftChord){englishMode=!englishMode;Clear();LogCommit(L"EnglishMode",englishMode?S_OK:S_FALSE);}
+  if(IsLeftShiftKey(vk,lp)){
+   *eaten=TRUE;
+   if(leftShiftHeld && !shiftChord){ToggleEnglish();LogCommit(L"LeftShift Toggle",S_OK);}
    leftShiftHeld=false;shiftChord=false;
-  }
+  }else *eaten=FALSE;
+  LogKeyEvent(L"KeyUp",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
   return S_OK;
  }
  STDMETHODIMP OnKeyDown(ITfContext* ctx,WPARAM vk,LPARAM lp,BOOL* eaten) override {
   if(!eaten)return E_POINTER;
-  bool left=(vk==VK_LSHIFT)||(vk==VK_SHIFT&&((lp>>16)&0xff)==0x2a);
-  if(left){leftShiftHeld=true;shiftChord=false;*eaten=TRUE;return S_OK;}
+  if(IsLeftShiftKey(vk,lp)){
+   leftShiftHeld=true;shiftChord=false;*eaten=TRUE;
+   LogKeyEvent(L"LeftShift Down",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
+   return S_OK;
+  }
   if(leftShiftHeld)shiftChord=true;
   *eaten=IsHandled(vk)?TRUE:FALSE;
+  LogKeyEvent(L"KeyDown",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
   if(!*eaten)return S_OK;
   if(wchar_t mark=Punctuation(vk)){
    std::wstring result;
