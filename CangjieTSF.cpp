@@ -19,7 +19,7 @@ static LONG g_objects = 0, g_locks = 0;
 static const CLSID CLSID_Cangjie = {0x9b9b08f5,0x8f51,0x4a6d,{0x9a,0x8b,0xb4,0xe9,0x61,0x77,0x02,0x91}};
 static const GUID GUID_Profile = {0x24dd97cc,0x9e81,0x4eb7,{0x88,0x70,0xb6,0x53,0x92,0xe3,0x6c,0x12}};
 static constexpr LANGID LANG_ZHTW = 0x0404;
-static constexpr const wchar_t* CANGJIE_VERSION = L"CangjieTSF-Version:2026.12.30.14";
+static constexpr const wchar_t* CANGJIE_VERSION = L"CangjieTSF-Version:2026.12.30.18";
 
 static std::wstring ModulePath() {
  wchar_t p[MAX_PATH]{};
@@ -110,11 +110,12 @@ static wchar_t Punctuation(WPARAM vk){
  switch(vk){
  case VK_OEM_COMMA:return (GetKeyState(VK_SHIFT)&0x8000)?L'「':L'，';
  case VK_OEM_PERIOD:return (GetKeyState(VK_SHIFT)&0x8000)?L'」':L'。';
- case VK_OEM_2:return L'、';
+ case VK_OEM_2:return (GetKeyState(VK_SHIFT)&0x8000)?L'？':L'、';
  case VK_OEM_1:return (GetKeyState(VK_SHIFT)&0x8000)?L'：':L'；';
  case VK_OEM_7:return L'、';
  case VK_OEM_4:return L'【';
  case VK_OEM_6:return L'】';
+ case '1':return (GetKeyState(VK_SHIFT)&0x8000)?L'！':0;
  default:return 0;
  }
 }
@@ -126,10 +127,11 @@ static LRESULT CALLBACK CandidateWndProc(HWND hwnd,UINT msg,WPARAM w,LPARAM l){
  if(msg==WM_NCCREATE){SetWindowLongPtrW(hwnd,GWLP_USERDATA,(LONG_PTR)((CREATESTRUCTW*)l)->lpCreateParams);return TRUE;}
  if(msg==WM_PAINT){
   PAINTSTRUCT ps{};HDC dc=BeginPaint(hwnd,&ps);RECT rect{};GetClientRect(hwnd,&rect);
-  HBRUSH brush=CreateSolidBrush(RGB(255,251,240));FillRect(dc,&rect,brush);DeleteObject(brush);
-  HFONT font=CreateFontW(-20,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
-   OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Microsoft JhengHei UI");
-  auto old=(HFONT)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);
+  HBRUSH brush=CreateSolidBrush(RGB(0,0,0));FillRect(dc,&rect,brush);DeleteObject(brush);
+  int dpi=GetDeviceCaps(dc,LOGPIXELSY);
+  HFONT font=CreateFontW(-MulDiv(12,dpi,72),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
+   OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Microsoft JhengHei");
+  auto old=(HFONT)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);SetTextColor(dc,RGB(0,255,100));
   auto text=(const std::wstring*)GetWindowLongPtrW(hwnd,GWLP_USERDATA);
   if(text)DrawTextW(dc,text->c_str(),-1,&rect,DT_LEFT|DT_TOP|DT_NOPREFIX);
   SelectObject(dc,old);DeleteObject(font);EndPaint(hwnd,&ps);return 0;
@@ -218,6 +220,35 @@ public:
  }
 };
 class TextService;
+class CaretSession final : public ITfEditSession {
+ LONG refs=1;
+ ITfContext* context;
+public:
+ RECT caret{};
+ bool found=false;
+ explicit CaretSession(ITfContext* c):context(c){context->AddRef();}
+ ~CaretSession(){context->Release();}
+ STDMETHODIMP QueryInterface(REFIID iid,void** out) override {
+  if(!out)return E_POINTER;*out=nullptr;
+  if(iid==IID_IUnknown||iid==IID_ITfEditSession){*out=static_cast<ITfEditSession*>(this);AddRef();return S_OK;}
+  return E_NOINTERFACE;
+ }
+ STDMETHODIMP_(ULONG) AddRef() override{return InterlockedIncrement(&refs);}
+ STDMETHODIMP_(ULONG) Release() override{ULONG n=InterlockedDecrement(&refs);if(!n)delete this;return n;}
+ STDMETHODIMP DoEditSession(TfEditCookie cookie) override {
+  TF_SELECTION selection{};ULONG fetched=0;
+  if(FAILED(context->GetSelection(cookie,TF_DEFAULT_SELECTION,1,&selection,&fetched))||!fetched)return S_OK;
+  ITfContextView* view=nullptr;BOOL clipped=FALSE;
+  if(SUCCEEDED(context->GetActiveView(&view))){
+   if(SUCCEEDED(view->GetTextExt(cookie,selection.range,&caret,&clipped)) &&
+      caret.right>=caret.left && caret.bottom>=caret.top)found=true;
+   view->Release();
+  }
+  if(selection.range)selection.range->Release();
+  return S_OK;
+ }
+};
+
 class CommitSession final : public ITfEditSession {
  LONG refs=1;
  TextService* owner;
@@ -246,6 +277,7 @@ class TextService final : public ITfTextInputProcessor, public ITfKeyEventSink {
  std::vector<Entry> candidates;
  HWND popup=nullptr;
  std::wstring popupText;
+ ITfContext* caretContext=nullptr;
  void ShowPopup(){
   if(!popup)return;
   if(buffer.empty()){ShowWindow(popup,SW_HIDE);return;}
@@ -253,9 +285,40 @@ class TextService final : public ITfTextInputProcessor, public ITfKeyEventSink {
   if(candidates.empty())popupText+=L"無候選字";
   for(size_t i=page*9;i<candidates.size()&&i<(page+1)*9;++i)
    popupText+=std::to_wstring(i-page*9+1)+L". "+candidates[i].word+L" "+Roots(candidates[i].code)+L"\r\n";
-  POINT pos{};GUITHREADINFO gi{};gi.cbSize=sizeof(gi);
-  if(GetGUIThreadInfo(0,&gi)&&gi.hwndCaret){pos.x=gi.rcCaret.left;pos.y=gi.rcCaret.bottom+4;ClientToScreen(gi.hwndCaret,&pos);}
-  else GetCursorPos(&pos);
+  constexpr int popupWidth=350,popupHeight=265,gap=8;
+  RECT caret{};bool located=false;
+  if(caretContext && mgr){
+   auto session=new CaretSession(caretContext);
+   HRESULT sessionHr=E_FAIL;
+   HRESULT requestHr=caretContext->RequestEditSession(client,session,TF_ES_SYNC|TF_ES_READ,&sessionHr);
+   if(SUCCEEDED(requestHr)&&SUCCEEDED(sessionHr)&&session->found){caret=session->caret;located=true;}
+   session->Release();
+  }
+  if(!located){
+   GUITHREADINFO gi{};gi.cbSize=sizeof(gi);
+   HWND foreground=GetForegroundWindow();
+   DWORD tid=foreground?GetWindowThreadProcessId(foreground,nullptr):0;
+   if(tid && GetGUIThreadInfo(tid,&gi) && gi.hwndCaret){
+    POINT top{gi.rcCaret.left,gi.rcCaret.top},bottom{gi.rcCaret.right,gi.rcCaret.bottom};
+    if(ClientToScreen(gi.hwndCaret,&top)&&ClientToScreen(gi.hwndCaret,&bottom)){
+     caret={top.x,top.y,bottom.x,bottom.y};located=true;
+    }
+   }
+  }
+  if(!located){
+   LogCommit(L"Popup caret unavailable",S_FALSE);
+   ShowWindow(popup,SW_HIDE);return;
+  }
+  POINT pos{caret.left,caret.bottom+gap};
+  MONITORINFO mi{};mi.cbSize=sizeof(mi);
+  if(GetMonitorInfoW(MonitorFromRect(&caret,MONITOR_DEFAULTTONEAREST),&mi)){
+   const RECT& work=mi.rcWork;
+   int below=work.bottom-caret.bottom-gap;
+   int above=caret.top-work.top-gap;
+   pos.y=(below>=popupHeight || below>=above)?caret.bottom+gap:caret.top-popupHeight-gap;
+   pos.x=(std::max)(work.left,(std::min)(pos.x,work.right-popupWidth));
+   pos.y=(std::max)(work.top,(std::min)(pos.y,work.bottom-popupHeight));
+  }
   SetWindowPos(popup,HWND_TOPMOST,pos.x,pos.y,350,265,SWP_NOACTIVATE|SWP_SHOWWINDOW);
   InvalidateRect(popup,nullptr,TRUE);
  }
@@ -268,11 +331,23 @@ class TextService final : public ITfTextInputProcessor, public ITfKeyEventSink {
  void Clear(){buffer.clear();candidates.clear();page=0;ShowPopup();}
  void ToggleEnglish(){englishMode=!englishMode;Clear();if(modeButton)modeButton->SetEnglish(englishMode);LogCommit(L"EnglishMode",englishMode?S_OK:S_FALSE);}
  static void OnModeButtonClick(void* context){static_cast<TextService*>(context)->ToggleEnglish();}
+ bool IsGvimHost() const {
+  wchar_t host[MAX_PATH]{};
+  if(!GetModuleFileNameW(nullptr,host,MAX_PATH))return false;
+  const wchar_t* exe=wcsrchr(host,L'\\');
+  return _wcsicmp(exe?exe+1:host,L"gvim.exe")==0;
+ }
+ void HandleGvimEscape(){
+  if(!IsGvimHost())return;
+  LogCommit(L"gVim Esc observed",S_OK);
+  if(!englishMode){ToggleEnglish();LogCommit(L"gVim Esc English",S_OK);}
+ }
  bool IsHandled(WPARAM vk) const {
+  if(vk==VK_ESCAPE && IsGvimHost())return false;
   if(englishMode)return false;
   if((GetKeyState(VK_CONTROL)&0x8000)||(GetKeyState(VK_MENU)&0x8000))return false;
   if((vk==VK_OEM_1||vk==VK_OEM_COMMA||vk==VK_OEM_PERIOD) && (GetKeyState(VK_SHIFT)&0x8000))return true;
-  if(GetKeyState(VK_SHIFT)&0x8000)return false;
+  if(GetKeyState(VK_SHIFT)&0x8000)return (vk=='1'||vk==VK_OEM_2)&&Punctuation(vk)!=0;
   if(Punctuation(vk))return true;
   if(vk>='A'&&vk<='Y')return true;
   if(buffer.empty())return false;
@@ -351,7 +426,7 @@ public:
    }
    mgr->Release();mgr=nullptr;
   }
-  Clear();if(popup){DestroyWindow(popup);popup=nullptr;}
+  Clear();if(caretContext){caretContext->Release();caretContext=nullptr;}if(popup){DestroyWindow(popup);popup=nullptr;}
   return S_OK;
  }
  STDMETHODIMP OnSetFocus(BOOL focus) override{
@@ -366,6 +441,10 @@ public:
  }
  STDMETHODIMP OnTestKeyDown(ITfContext*,WPARAM vk,LPARAM lp,BOOL* eaten) override {
   if(!eaten)return E_POINTER;
+  // Some hosts only send OnTestKeyDown for the non-Shift key.
+  // A key pressed while Left Shift is held makes this a chord, even in English mode.
+  if(leftShiftHeld && !IsLeftShiftKey(vk,lp))shiftChord=true;
+  if(vk==VK_ESCAPE)HandleGvimEscape();
   *eaten=IsLeftShiftKey(vk,lp)?TRUE:IsHandled(vk)?TRUE:FALSE;
   LogKeyEvent(L"TestDown",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
   return S_OK;
@@ -376,7 +455,7 @@ public:
   *eaten=left?TRUE:FALSE;
   LogKeyEvent(L"TestUp",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
   if(left && leftShiftHeld){
-   if(!shiftChord){ToggleEnglish();LogCommit(L"LeftShift TestUp Toggle",S_OK);}
+   if(!shiftChord){ToggleEnglish();LogCommit(L"LeftShift TestUp Toggle",S_OK);}else LogCommit(L"LeftShift Chord Suppressed",S_OK);
    leftShiftHeld=false;shiftChord=false;
   }
   return S_OK;
@@ -385,7 +464,7 @@ public:
   if(!eaten)return E_POINTER;
   if(IsLeftShiftKey(vk,lp)){
    *eaten=TRUE;
-   if(leftShiftHeld && !shiftChord){ToggleEnglish();LogCommit(L"LeftShift Toggle",S_OK);}
+   if(leftShiftHeld && !shiftChord){ToggleEnglish();LogCommit(L"LeftShift Toggle",S_OK);}else if(leftShiftHeld)LogCommit(L"LeftShift Chord Suppressed",S_OK);
    leftShiftHeld=false;shiftChord=false;
   }else *eaten=FALSE;
   LogKeyEvent(L"KeyUp",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
@@ -399,6 +478,7 @@ public:
    LogKeyEvent(L"LeftShift Down",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
    return S_OK;
   }
+  if(ctx!=caretContext){if(ctx)ctx->AddRef();if(caretContext)caretContext->Release();caretContext=ctx;}
   if(leftShiftHeld)shiftChord=true;
   *eaten=IsHandled(vk)?TRUE:FALSE;
   LogKeyEvent(L"KeyDown",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
@@ -418,7 +498,7 @@ public:
    if(buffer.size()<5)buffer+=wchar_t(L'a'+vk-'A');
    Update();return S_OK;
   }
-  if(vk==VK_ESCAPE){Clear();return S_OK;}
+  if(vk==VK_ESCAPE){Clear();wchar_t host[MAX_PATH]{};GetModuleFileNameW(nullptr,host,MAX_PATH);const wchar_t* exe=wcsrchr(host,L'\\');exe=exe?exe+1:host;if(_wcsicmp(exe,L"gvim.exe")==0 && !englishMode)ToggleEnglish();return S_OK;}
   if(vk==VK_BACK){if(!buffer.empty())buffer.pop_back();Update();return S_OK;}
   if(vk==VK_NEXT){if((page+1)*9<candidates.size())++page;ShowPopup();return S_OK;}
   if(vk==VK_PRIOR){if(page)--page;ShowPopup();return S_OK;}
