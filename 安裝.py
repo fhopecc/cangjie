@@ -150,7 +150,8 @@ def detach_tip():
     """Preserve original user language list and temporarily remove only matching TSF TIP."""
     clsids = registered_clsids()
     if not clsids:
-        raise RuntimeError('無法從 COM 註冊表辨識 CangjieTSF CLSID，為避免移除錯誤輸入法，已停止自動移除。')
+        log('COM 註冊表未找到對應 DLL 的 CLSID；不修改語言清單，仍保留登入後續裝。')
+        return False
     script = r'''
 $ErrorActionPreference = 'Stop'
 $list = Get-WinUserLanguageList
@@ -166,7 +167,10 @@ foreach ($lang in $list) {
     }
   }
 }
-if ($matched.Count -eq 0) { throw '在使用者輸入法清單中找不到已註冊的 CangjieTSF TIP，未更動清單。' }
+if ($matched.Count -eq 0) {
+  @{ before = $before; matched = @(); addedEnglish = $false } | ConvertTo-Json -Depth 8 -Compress
+  return
+}
 $added = $false
 if (-not @($list | Where-Object { $_.LanguageTag -eq 'en-US' }).Count) {
   $list.Add('en-US'); $added = $true
@@ -186,8 +190,12 @@ Set-WinUserLanguageList -LanguageList $list -Force
 '''
     result = powershell(script, {'clsids': clsids})
     data = json.loads(result.splitlines()[-1])
+    if not data.get('matched'):
+        log('語言清單無相符 TIP，未修改清單；保留登入續裝。')
+        return False
     STATE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
     log('已暫時停用 CangjieTSF TIP，保留其他輸入法；新增/確保英文鍵盤作為備援。')
+    return True
 
 
 def restore_tip():
@@ -328,7 +336,6 @@ def main():
                 log('沒有待更新 DLL，已清除續裝設定。')
                 return 0
             if not is_admin():
-                remove_run_key()
                 return 0 if elevate_finish() else 1
             if try_finish(attempts=8):
                 log('續裝完成；建議重新登入以載入新版。')
@@ -348,13 +355,13 @@ def main():
         # Install the logon continuation before modifying the user language list.
         install_run_key()
         try:
-            detach_tip()
+            detached = detach_tip()
         except Exception:
             remove_run_key()
             raise
-        log('已停用倉頡並安排登入續裝。')
+        log('已安排登入續裝。' + ('TIP 已暫時移除。' if detached else 'TIP 未移除。'))
         if not args.no_logoff_prompt:
-            ask_logoff('已暫時移除倉頡輸入法並保留英文鍵盤。\n是否立即登出，以更新 DLL？\n請先儲存工作。')
+            ask_logoff(('已暫時移除倉頡輸入法並保留英文鍵盤。' if detached else '輸入法清單未變更。') + '\n是否立即登出，以更新 DLL？\n請先儲存工作。')
         return 0
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
         log(f'失敗：{exc}')

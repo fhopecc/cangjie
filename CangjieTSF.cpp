@@ -19,7 +19,7 @@ static LONG g_objects = 0, g_locks = 0;
 static const CLSID CLSID_Cangjie = {0x9b9b08f5,0x8f51,0x4a6d,{0x9a,0x8b,0xb4,0xe9,0x61,0x77,0x02,0x91}};
 static const GUID GUID_Profile = {0x24dd97cc,0x9e81,0x4eb7,{0x88,0x70,0xb6,0x53,0x92,0xe3,0x6c,0x12}};
 static constexpr LANGID LANG_ZHTW = 0x0404;
-static constexpr const wchar_t* CANGJIE_VERSION = L"CangjieTSF-Version:2026.12.30.13";
+static constexpr const wchar_t* CANGJIE_VERSION = L"CangjieTSF-Version:2026.12.30.14";
 
 static std::wstring ModulePath() {
  wchar_t p[MAX_PATH]{};
@@ -177,7 +177,7 @@ class ModeButton final : public ITfLangBarItemButton, public ITfSource {
  }
 public:
  ~ModeButton(){if(sink)sink->Release();}
- void SetEnglish(bool value){english=value;if(sink){HRESULT hr=sink->OnUpdate(TF_LBI_ICON|TF_LBI_TEXT);LogCommit(L"LangBar OnUpdate",hr);}}
+ void SetEnglish(bool value){english=value;if(sink){HRESULT hr=sink->OnUpdate(TF_LBI_ICON|TF_LBI_TEXT);LogCommit(L"LangBar ModeIcon OnUpdate",hr);}}
  void SetClickHandler(void* context,void (*callback)(void*)){clickContext=context;clickCallback=callback;}
  STDMETHODIMP QueryInterface(REFIID iid,void** ppv) override {
   if(!ppv)return E_POINTER;*ppv=nullptr;
@@ -289,6 +289,7 @@ class TextService final : public ITfTextInputProcessor, public ITfKeyEventSink {
   // If unavailable, do not enqueue an unchecked asynchronous write.
   LogCommit(L"RequestEditSession",requestHr);
   LogCommit(L"EditSession result",sessionHr);
+  if(FAILED(requestHr)||FAILED(sessionHr))LogCommit(L"Commit FAILED",FAILED(requestHr)?requestHr:sessionHr);
   session->Release();
  }
 public:
@@ -309,6 +310,9 @@ public:
  STDMETHODIMP Activate(ITfThreadMgr* tm,TfClientId id) override {
   if(!tm)return E_INVALIDARG;
   LogCommit(CANGJIE_VERSION,S_OK);
+  wchar_t host[MAX_PATH]{};
+  GetModuleFileNameW(nullptr,host,MAX_PATH);
+  LogCommit(host,S_OK);
   OutputDebugStringW(CANGJIE_VERSION);
   mgr=tm;mgr->AddRef();client=id;
   LoadDictionary();
@@ -368,8 +372,13 @@ public:
  }
  STDMETHODIMP OnTestKeyUp(ITfContext*,WPARAM vk,LPARAM lp,BOOL* eaten) override {
   if(!eaten)return E_POINTER;
-  *eaten=IsLeftShiftKey(vk,lp)?TRUE:FALSE;
+  bool left=IsLeftShiftKey(vk,lp);
+  *eaten=left?TRUE:FALSE;
   LogKeyEvent(L"TestUp",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
+  if(left && leftShiftHeld){
+   if(!shiftChord){ToggleEnglish();LogCommit(L"LeftShift TestUp Toggle",S_OK);}
+   leftShiftHeld=false;shiftChord=false;
+  }
   return S_OK;
  }
  STDMETHODIMP OnKeyUp(ITfContext*,WPARAM vk,LPARAM lp,BOOL* eaten) override {
@@ -385,7 +394,8 @@ public:
  STDMETHODIMP OnKeyDown(ITfContext* ctx,WPARAM vk,LPARAM lp,BOOL* eaten) override {
   if(!eaten)return E_POINTER;
   if(IsLeftShiftKey(vk,lp)){
-   leftShiftHeld=true;shiftChord=false;*eaten=TRUE;
+   if(!leftShiftHeld){leftShiftHeld=true;shiftChord=false;}
+   *eaten=TRUE;
    LogKeyEvent(L"LeftShift Down",vk,lp,*eaten,leftShiftHeld,shiftChord,englishMode);
    return S_OK;
   }
