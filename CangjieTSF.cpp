@@ -605,7 +605,7 @@ static HRESULT ProfileRegistry(bool add){
   hr=p->Register(CLSID_Cangjie);
   LogRegistration(L"Profile Register",hr);
   if(SUCCEEDED(hr)){
-   const wchar_t* name=L"自訂倉頡五代";
+   const wchar_t* name=L"倉頡五代";
    auto path=ModulePath();
    hr=p->AddLanguageProfile(CLSID_Cangjie,LANG_ZHTW,GUID_Profile,
     name,(ULONG)wcslen(name),path.c_str(),0,0);
