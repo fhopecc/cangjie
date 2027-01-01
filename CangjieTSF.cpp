@@ -19,7 +19,7 @@ static LONG g_objects = 0, g_locks = 0;
 static const CLSID CLSID_Cangjie = {0x9b9b08f5,0x8f51,0x4a6d,{0x9a,0x8b,0xb4,0xe9,0x61,0x77,0x02,0x91}};
 static const GUID GUID_Profile = {0x24dd97cc,0x9e81,0x4eb7,{0x88,0x70,0xb6,0x53,0x92,0xe3,0x6c,0x12}};
 static constexpr LANGID LANG_ZHTW = 0x0404;
-static constexpr const wchar_t* CANGJIE_VERSION = L"CangjieTSF-Version:2026.12.30.19";
+static constexpr const wchar_t* CANGJIE_VERSION = L"CangjieTSF-Version:1.0";
 
 static std::wstring ModulePath() {
  wchar_t p[MAX_PATH]{};
@@ -84,6 +84,26 @@ static void LogCommit(const wchar_t* stage,HRESULT hr){
  if(count>0){DWORD written=0;WriteFile(h,line,(DWORD)(count*sizeof(wchar_t)),&written,nullptr);}
  CloseHandle(h);
 }
+// Process-specific activation log; never call this from DllMain under loader lock.
+static void LogProcessEvent(const wchar_t* stage,HRESULT hr){
+ wchar_t temp[MAX_PATH]{};
+ DWORD n=GetTempPathW(MAX_PATH,temp);
+ if(!n||n>=MAX_PATH)return;
+ std::wstring path=std::wstring(temp)+L"CangjieTSF-process.log";
+ HANDLE h=CreateFileW(path.c_str(),FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,
+  nullptr,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(h==INVALID_HANDLE_VALUE)return;
+ SYSTEMTIME t{};GetLocalTime(&t);
+ wchar_t host[MAX_PATH]{};GetModuleFileNameW(nullptr,host,MAX_PATH);
+ const wchar_t* exe=wcsrchr(host,L'\\');exe=exe?exe+1:host;
+ wchar_t line[640]{};
+ int count=swprintf_s(line,L"%04u-%02u-%02u %02u:%02u:%02u.%03u PID=%lu TID=%lu EXE=%s EVENT=%s HR=0x%08lX\r\n",
+  t.wYear,t.wMonth,t.wDay,t.wHour,t.wMinute,t.wSecond,t.wMilliseconds,
+  GetCurrentProcessId(),GetCurrentThreadId(),exe,stage,(unsigned long)hr);
+ if(count>0){DWORD written=0;WriteFile(h,line,(DWORD)(count*sizeof(wchar_t)),&written,nullptr);}
+ CloseHandle(h);
+}
+
 // Diagnostics are UTF-16LE, appended to the existing log file.
 static void LogKeyEvent(const wchar_t* stage, WPARAM vk, LPARAM lp,
                         BOOL eaten, bool held, bool chord, bool english){
@@ -281,7 +301,7 @@ class TextService final : public ITfTextInputProcessorEx, public ITfKeyEventSink
  void ShowPopup(){
   if(!popup)return;
   if(buffer.empty()){ShowWindow(popup,SW_HIDE);return;}
-  popupText="+Roots(buffer)+L"\r\n";
+  popupText=L"組字："+buffer+L"  "+Roots(buffer)+L"\r\n";
   if(candidates.empty())popupText+=L"無候選字";
   for(size_t i=page*9;i<candidates.size()&&i<(page+1)*9;++i)
    popupText+=std::to_wstring(i-page*9+1)+L". "+candidates[i].word+L" "+Roots(candidates[i].code)+L"\r\n";
@@ -379,17 +399,19 @@ public:
    *out=static_cast<ITfTextInputProcessorEx*>(this);
   else if(id==IID_ITfKeyEventSink)
    *out=static_cast<ITfKeyEventSink*>(this);
-  else return E_NOINTERFACE;
+  else {LogProcessEvent(L"TextService QueryInterface unsupported",E_NOINTERFACE);return E_NOINTERFACE;}
   AddRef();return S_OK;
  }
  STDMETHODIMP_(ULONG) AddRef() override{return InterlockedIncrement(&refs);}
  STDMETHODIMP_(ULONG) Release() override{auto n=InterlockedDecrement(&refs);if(!n)delete this;return n;}
  STDMETHODIMP ActivateEx(ITfThreadMgr* tm,TfClientId id,DWORD flags) override {
+  LogProcessEvent(L"ActivateEx",static_cast<HRESULT>(flags));
   LogCommit(L"TSF ActivateEx",S_OK);
   LogCommit(L"TSF ActivateEx flags",static_cast<HRESULT>(flags));
   return Activate(tm,id);
  }
  STDMETHODIMP Activate(ITfThreadMgr* tm,TfClientId id) override {
+  LogProcessEvent(L"Activate entry",S_OK);
   if(!tm)return E_INVALIDARG;
   LogCommit(CANGJIE_VERSION,S_OK);
   wchar_t host[MAX_PATH]{};
@@ -407,6 +429,7 @@ public:
   if(SUCCEEDED(hr)){
    hr=keys->AdviseKeyEventSink(client,this,TRUE);
    LogCommit(L"AdviseKeyEventSink",hr);
+   LogProcessEvent(L"AdviseKeyEventSink",hr);
    keys->Release();
   }
   if(SUCCEEDED(hr)){
@@ -420,9 +443,11 @@ public:
     if(FAILED(barHr)){modeButton->Release();modeButton=nullptr;langbar->Release();langbar=nullptr;}
    }
   }
+  LogProcessEvent(L"Activate result",hr);
   return hr;
  }
  STDMETHODIMP Deactivate() override {
+  LogProcessEvent(L"Deactivate",S_OK);
   if(langbar){if(modeButton)langbar->RemoveItem(modeButton);langbar->Release();langbar=nullptr;}
   if(modeButton){modeButton->Release();modeButton=nullptr;}
   if(mgr){
@@ -438,6 +463,7 @@ public:
  }
  STDMETHODIMP OnSetFocus(BOOL focus) override{
   LogCommit(focus?L"OnSetFocus TRUE":L"OnSetFocus FALSE",S_OK);
+  LogProcessEvent(focus?L"OnSetFocus TRUE":L"OnSetFocus FALSE",S_OK);
   if(!focus){Clear();leftShiftHeld=false;shiftChord=false;}return S_OK;
  }
  // Left Shift alone toggles; Shift combined with any other key does not.
@@ -562,8 +588,10 @@ public:
  STDMETHODIMP_(ULONG) Release() override{auto n=InterlockedDecrement(&refs);if(!n)delete this;return n;}
  STDMETHODIMP CreateInstance(IUnknown* outer,REFIID id,void** out) override {
   if(outer)return CLASS_E_NOAGGREGATION;
+  LogProcessEvent(L"Factory CreateInstance",S_OK);
   auto o=new TextService();
   HRESULT hr=o->QueryInterface(id,out);
+  LogProcessEvent(L"Factory CreateInstance result",hr);
   o->Release();return hr;
  }
  STDMETHODIMP LockServer(BOOL lock) override {
@@ -579,10 +607,11 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE h,DWORD why,LPVOID){
 }
 // Use the signatures declared by Windows SDK, exported through CangjieTSF.def.
 STDAPI DllGetClassObject(REFCLSID clsid,REFIID iid,void** out){
+ LogProcessEvent(L"DllGetClassObject entry",S_OK);
  if(clsid!=CLSID_Cangjie)return CLASS_E_CLASSNOTAVAILABLE;
  auto f=new Factory();
  auto hr=f->QueryInterface(iid,out);
- f->Release();return hr;
+ f->Release();LogProcessEvent(L"DllGetClassObject result",hr);return hr;
 }
 STDAPI DllCanUnloadNow(){return (g_objects==0&&g_locks==0)?S_OK:S_FALSE;}
 

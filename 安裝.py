@@ -21,13 +21,16 @@ STAGED = ROOT / 'CangjieTSF.pending.dll'
 DEST = ROOT / 'CangjieTSF.dll'
 LOG = ROOT / 'CangjieTSF-update.log'
 STATE = ROOT / 'CangjieTSF-update-state.json'
-VERSION_PATTERN = re.compile(r'CangjieTSF-Version:[0-9.]+')
+VERSION = '1.0'
+VERSION_PATTERN = re.compile(r'CangjieTSF-Version:([0-9]+(?:\.[0-9]+)*)')
 
 def expected_version():
     source = (ROOT / 'CangjieTSF.cpp').read_text(encoding='utf-8-sig')
     match = VERSION_PATTERN.search(source)
     if not match:
         raise RuntimeError('CangjieTSF.cpp 未包含版本標記，請使用新版原始碼。')
+    if match.group(1) != VERSION:
+        raise RuntimeError(f'CPP 版本 {match.group(1)} 與安裝程式要求的 {VERSION} 不一致')
     return match.group()
 
 def sha256(path):
@@ -326,6 +329,15 @@ def main():
                     log('尚無此版本的啟用紀錄；請在記事本選取自訂倉頡後再執行 --verify。')
             else:
                 log('尚無輸入法啟用紀錄。')
+            process_log = Path(os.environ.get('TEMP', '')) / 'CangjieTSF-process.log'
+            if process_log.is_file():
+                events = process_log.read_bytes().decode('utf-16le', errors='replace').splitlines()
+                log('程序專屬啟用紀錄（最近 15 筆）：')
+                for event in events[-15:]:
+                    log('  ' + event)
+                log('注意：程序紀錄需依 EXE、PID 與時間判讀，不能僅憑其他程序成功啟用推論 Terminal 已啟用。')
+            else:
+                log('尚無程序專屬啟用紀錄：請先在記事本啟用輸入法，再測試 Windows Terminal。')
             return 0
         if args.finish_update:
             log('登入後續裝開始。')
