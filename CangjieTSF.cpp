@@ -399,7 +399,13 @@ public:
    *out=static_cast<ITfTextInputProcessorEx*>(this);
   else if(id==IID_ITfKeyEventSink)
    *out=static_cast<ITfKeyEventSink*>(this);
-  else {LogProcessEvent(L"TextService QueryInterface unsupported",E_NOINTERFACE);return E_NOINTERFACE;}
+  else {
+   wchar_t iidText[64]{};StringFromGUID2(id,iidText,64);
+   std::wstring stage=L"TextService unsupported IID=";
+   stage+=iidText;
+   LogProcessEvent(stage.c_str(),E_NOINTERFACE);
+   return E_NOINTERFACE;
+  }
   AddRef();return S_OK;
  }
  STDMETHODIMP_(ULONG) AddRef() override{return InterlockedIncrement(&refs);}
@@ -412,6 +418,15 @@ public:
  }
  STDMETHODIMP Activate(ITfThreadMgr* tm,TfClientId id) override {
   LogProcessEvent(L"Activate entry",S_OK);
+  HANDLE token=nullptr;
+  if(OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&token)){
+   DWORD appContainer=0,returned=0;
+   if(GetTokenInformation(token,TokenIsAppContainer,&appContainer,sizeof(appContainer),&returned))
+    LogProcessEvent(appContainer?L"Host AppContainer YES":L"Host AppContainer NO",S_OK);
+   else LogProcessEvent(L"Host AppContainer query failed",HRESULT_FROM_WIN32(GetLastError()));
+   CloseHandle(token);
+  }
+
   if(!tm)return E_INVALIDARG;
   LogCommit(CANGJIE_VERSION,S_OK);
   wchar_t host[MAX_PATH]{};
@@ -419,6 +434,10 @@ public:
   LogCommit(host,S_OK);
   OutputDebugStringW(CANGJIE_VERSION);
   mgr=tm;mgr->AddRef();client=id;
+  DWORD attributes=GetFileAttributesW(DataPath().c_str());
+  if(attributes==INVALID_FILE_ATTRIBUTES)
+   LogProcessEvent(L"Dictionary unavailable",HRESULT_FROM_WIN32(GetLastError()));
+  else LogProcessEvent(L"Dictionary accessible",S_OK);
   LoadDictionary();
   RegisterCandidateWindow();
   popup=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE|WS_EX_TOPMOST,
@@ -687,7 +706,13 @@ static HRESULT RegisterCategory(bool add){
                    : c->UnregisterCategory(CLSID_Cangjie,GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,CLSID_Cangjie);
   LogRegistration(L"Category SysTraySupport",tray);
   if(FAILED(tray))hr=tray;
- }
+  }
+  if(SUCCEEDED(hr)){
+   HRESULT immersive=add ? c->RegisterCategory(CLSID_Cangjie,GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,CLSID_Cangjie)
+                         : c->UnregisterCategory(CLSID_Cangjie,GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT,CLSID_Cangjie);
+   LogRegistration(L"Category ImmersiveSupport",immersive);
+   if(FAILED(immersive))hr=immersive;
+  }
  c->Release();return hr;
 }
 extern "C" __declspec(dllexport) HRESULT __stdcall DllRegisterServer(){
