@@ -1,4 +1,4 @@
-#include <windows.h>
+﻿#include <windows.h>
 #include <msctf.h>
 #include <oleauto.h>
 #include <ocidl.h>
@@ -472,7 +472,32 @@ static void AddJapaneseCandidates(const std::wstring& code,
         break;
     }
 }
-class TextService final : public ITfTextInputProcessorEx, public ITfKeyEventSink {
+class CompositionSession final : public ITfEditSession {
+    LONG refs = 1;
+    TextService* owner;
+    ITfContext* context;
+    std::wstring text;
+    bool finish;
+public:
+    CompositionSession(TextService* service, ITfContext* ctx,
+                       std::wstring value, bool end);
+    ~CompositionSession();
+    STDMETHODIMP QueryInterface(REFIID iid, void** out) override;
+    STDMETHODIMP_(ULONG) AddRef() override {
+        return InterlockedIncrement(&refs);
+    }
+    STDMETHODIMP_(ULONG) Release() override {
+        ULONG n = InterlockedDecrement(&refs);
+        if (!n) delete this;
+        return n;
+    }
+    STDMETHODIMP DoEditSession(TfEditCookie cookie) override;
+};
+class TextService final : public ITfTextInputProcessorEx,
+                          public ITfKeyEventSink,
+                          public ITfCompositionSink {
+    friend class CompositionSession;
+    friend class CommitSession;
  LONG refs=1;
  ITfThreadMgr* mgr=nullptr;
  TfClientId client=TF_CLIENTID_NULL;
@@ -487,6 +512,86 @@ class TextService final : public ITfTextInputProcessorEx, public ITfKeyEventSink
  HWND popup=nullptr;
  std::wstring popupText;
  ITfContext* caretContext=nullptr;
+   ITfComposition* composition=nullptr;
+   bool endingComposition=false;
+   ITfContext* compositionContext=nullptr;
+   void ReleaseComposition() {
+    if (composition) { composition->Release(); composition=nullptr; }
+    if (compositionContext) {
+     compositionContext->Release(); compositionContext=nullptr;
+    }
+   }
+   HRESULT ApplyComposition(TfEditCookie cookie, ITfContext* ctx,
+                            const std::wstring& text, bool finish) {
+    if (!ctx) return E_INVALIDARG;
+    if (composition && compositionContext != ctx) {
+     LogProcessEvent(L"Composition context changed",S_FALSE);
+     return E_FAIL;
+    }
+    if (!composition && !finish && !text.empty()) {
+     ITfContextComposition* manager=nullptr;
+     HRESULT hr=ctx->QueryInterface(IID_PPV_ARGS(&manager));
+     if (FAILED(hr)) return hr;
+     ITfInsertAtSelection* insert=nullptr;
+     hr=ctx->QueryInterface(IID_PPV_ARGS(&insert));
+     ITfRange* range=nullptr;
+     if (SUCCEEDED(hr)) {
+      hr=insert->InsertTextAtSelection(cookie,TF_IAS_QUERYONLY,
+                                       nullptr,0,&range);
+      insert->Release();
+     }
+     if (SUCCEEDED(hr) && range) {
+      hr=manager->StartComposition(cookie,range,this,&composition);
+      if (SUCCEEDED(hr) && composition) {
+       compositionContext=ctx;
+       compositionContext->AddRef();
+      }
+     }
+     if (range) range->Release();
+     manager->Release();
+     LogProcessEvent(L"Composition Start",hr);
+     if (FAILED(hr)) return hr;
+    }
+    if (!composition) return S_FALSE;
+    ITfRange* range=nullptr;
+    HRESULT hr=composition->GetRange(&range);
+    if (SUCCEEDED(hr) && range) {
+     hr=range->SetText(cookie,0,text.c_str(),(LONG)text.size());
+     if (SUCCEEDED(hr)) {
+      TF_SELECTION sel{};
+      ITfRange* caretRange=nullptr;
+      if(SUCCEEDED(range->Clone(&caretRange)) && caretRange){
+       caretRange->Collapse(cookie,TF_ANCHOR_END);
+       sel.range=caretRange;
+       sel.style.ase=TF_AE_NONE;
+       sel.style.fInterimChar=FALSE;
+       ctx->SetSelection(cookie,1,&sel);
+       caretRange->Release();
+      }
+     }
+     range->Release();
+    }
+    if (finish) {
+     endingComposition=true;
+     HRESULT endHr=composition->EndComposition(cookie);
+     endingComposition=false;
+     LogProcessEvent(L"Composition End",endHr);
+     ReleaseComposition();
+     if (SUCCEEDED(hr)) hr=endHr;
+    }
+    return hr;
+   }
+   void SyncComposition(ITfContext* ctx, bool finish=false) {
+    if (!ctx || !mgr) return;
+    auto session=new CompositionSession(this,ctx,
+                                        finish?L"":buffer,finish);
+    HRESULT result=E_FAIL;
+    HRESULT hr=ctx->RequestEditSession(client,session,
+                 TF_ES_SYNC|TF_ES_READWRITE,&result);
+    LogProcessEvent(finish?L"Composition Clear":L"Composition Update",
+                    FAILED(hr)?hr:result);
+    session->Release();
+   }
  void ShowPopup(){
   if(!popup)return;
   if(buffer.empty()){ShowWindow(popup,SW_HIDE);return;}
@@ -540,9 +645,13 @@ class TextService final : public ITfTextInputProcessorEx, public ITfKeyEventSink
   candidates.clear();page=0;
   auto it=g_dict.find(buffer);
   if(it!=g_dict.end()) candidates=it->second;
+  SyncComposition(caretContext);
   ShowPopup();
  }
- void Clear(){buffer.clear();candidates.clear();page=0;ShowPopup();}
+ void Clear(){
+  if(compositionContext) SyncComposition(compositionContext,true);
+  buffer.clear();candidates.clear();page=0;ShowPopup();
+ }
  void ToggleEnglish(){englishMode=!englishMode;Clear();if(modeButton)modeButton->SetEnglish(englishMode);LogCommit(L"EnglishMode",englishMode?S_OK:S_FALSE);}
  static void OnModeButtonClick(void* context){static_cast<TextService*>(context)->ToggleEnglish();}
  bool IsGvimHost() const {
@@ -596,6 +705,8 @@ public:
    *out=static_cast<ITfTextInputProcessorEx*>(this);
   else if(id==IID_ITfKeyEventSink)
    *out=static_cast<ITfKeyEventSink*>(this);
+    else if(id==IID_ITfCompositionSink)
+     *out=static_cast<ITfCompositionSink*>(this);
   else {
    wchar_t iidText[64]{};StringFromGUID2(id,iidText,64);
    std::wstring stage=L"TextService unsupported IID=";
@@ -605,6 +716,13 @@ public:
   }
   AddRef();return S_OK;
  }
+   STDMETHODIMP OnCompositionTerminated(TfEditCookie,
+                                         ITfComposition* ended) override {
+    if (ended==composition && !endingComposition)
+     ReleaseComposition();
+    LogProcessEvent(L"Composition terminated externally",S_OK);
+    return S_OK;
+   }
  STDMETHODIMP_(ULONG) AddRef() override{return InterlockedIncrement(&refs);}
  STDMETHODIMP_(ULONG) Release() override{auto n=InterlockedDecrement(&refs);if(!n)delete this;return n;}
  STDMETHODIMP ActivateEx(ITfThreadMgr* tm,TfClientId id,DWORD flags) override {
@@ -664,6 +782,8 @@ public:
  }
  STDMETHODIMP Deactivate() override {
   LogProcessEvent(L"Deactivate",S_OK);
+   if(compositionContext) SyncComposition(compositionContext,true);
+   ReleaseComposition();
   if(langbar){if(modeButton)langbar->RemoveItem(modeButton);langbar->Release();langbar=nullptr;}
   if(modeButton){modeButton->Release();modeButton=nullptr;}
   if(mgr){
@@ -772,6 +892,24 @@ public:
  }
 };
 
+CompositionSession::CompositionSession(TextService* service,
+        ITfContext* ctx, std::wstring value, bool end)
+    :owner(service),context(ctx),text(std::move(value)),finish(end) {
+    owner->AddRef();context->AddRef();
+}
+CompositionSession::~CompositionSession() {
+    context->Release();owner->Release();
+}
+STDMETHODIMP CompositionSession::QueryInterface(REFIID iid,void** out) {
+    if(!out) return E_POINTER;
+    *out=nullptr;
+    if(iid!=IID_IUnknown && iid!=IID_ITfEditSession) return E_NOINTERFACE;
+    *out=static_cast<ITfEditSession*>(this);
+    AddRef();return S_OK;
+}
+STDMETHODIMP CompositionSession::DoEditSession(TfEditCookie cookie) {
+    return owner->ApplyComposition(cookie,context,text,finish);
+}
 CommitSession::CommitSession(TextService* o,ITfContext* c,std::wstring s)
  :owner(o),context(c),text(std::move(s)){
  owner->AddRef();context->AddRef();
@@ -784,6 +922,11 @@ STDMETHODIMP CommitSession::QueryInterface(REFIID id,void** out){
  *out=static_cast<ITfEditSession*>(this);AddRef();return S_OK;
 }
 STDMETHODIMP CommitSession::DoEditSession(TfEditCookie cookie){
+ if(owner->composition && owner->compositionContext==context) {
+  HRESULT hr=owner->ApplyComposition(cookie,context,text,true);
+  LogCommit(L"Composition Commit",hr);
+  return hr;
+ }
  ITfInsertAtSelection* ins=nullptr;
  HRESULT hr=context->QueryInterface(IID_PPV_ARGS(&ins));
  if(FAILED(hr))return hr;
