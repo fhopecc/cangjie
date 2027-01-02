@@ -143,20 +143,56 @@ static const wchar_t* ROOTS=L"日月金木水火土竹戈十大中一弓人心�
 static std::wstring Roots(const std::wstring& code){
  std::wstring r;for(wchar_t c:code)if(c>=L'a'&&c<=L'y')r+=ROOTS[c-L'a'];return r;
 }
-static LRESULT CALLBACK CandidateWndProc(HWND hwnd,UINT msg,WPARAM w,LPARAM l){
- if(msg==WM_NCCREATE){SetWindowLongPtrW(hwnd,GWLP_USERDATA,(LONG_PTR)((CREATESTRUCTW*)l)->lpCreateParams);return TRUE;}
- if(msg==WM_PAINT){
-  PAINTSTRUCT ps{};HDC dc=BeginPaint(hwnd,&ps);RECT rect{};GetClientRect(hwnd,&rect);
-  HBRUSH brush=CreateSolidBrush(RGB(0,0,0));FillRect(dc,&rect,brush);DeleteObject(brush);
-  int dpi=GetDeviceCaps(dc,LOGPIXELSY);
-  HFONT font=CreateFontW(-MulDiv(12,dpi,72),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
-   OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Microsoft JhengHei");
-  auto old=(HFONT)SelectObject(dc,font);SetBkMode(dc,TRANSPARENT);SetTextColor(dc,RGB(0,255,100));
-  auto text=(const std::wstring*)GetWindowLongPtrW(hwnd,GWLP_USERDATA);
-  if(text)DrawTextW(dc,text->c_str(),-1,&rect,DT_LEFT|DT_TOP|DT_NOPREFIX);
-  SelectObject(dc,old);DeleteObject(font);EndPaint(hwnd,&ps);return 0;
- }
- return DefWindowProcW(hwnd,msg,w,l);
+static LRESULT CALLBACK CandidateWndProc(HWND hwnd, UINT msg,
+                                         WPARAM w, LPARAM l) {
+    if (msg == WM_NCCREATE) {
+        auto cs = reinterpret_cast<CREATESTRUCTW*>(l);
+        SetWindowLongPtrW(hwnd, GWLP_USERDATA,
+                          reinterpret_cast<LONG_PTR>(cs->lpCreateParams));
+        return TRUE;
+    }
+    if (msg == WM_PAINT) {
+        PAINTSTRUCT ps{};
+        HDC dc = BeginPaint(hwnd, &ps);
+        RECT rect{};
+        GetClientRect(hwnd, &rect);
+        HBRUSH brush = CreateSolidBrush(RGB(0, 0, 0));
+        FillRect(dc, &rect, brush);
+        DeleteObject(brush);
+        int dpi = GetDeviceCaps(dc, LOGPIXELSY);
+        int lineHeight = (std::min)(MulDiv(26, dpi, 96), 38);
+        HFONT font = CreateFontW(-MulDiv(16, dpi, 72), 0, 0, 0,
+            FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+            CLEARTYPE_QUALITY, FIXED_PITCH, L"PMingLiU");
+        HFONT old = static_cast<HFONT>(SelectObject(dc, font));
+        SetBkMode(dc, TRANSPARENT);
+        auto text = reinterpret_cast<const std::wstring*>(
+            GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        if (text) {
+            size_t offset = 0;
+            int row = 0;
+            while (offset < text->size() && row < 11) {
+                size_t end = text->find(L'\n', offset);
+                if (end == std::wstring::npos) end = text->size();
+                std::wstring line = text->substr(offset, end - offset);
+                if (!line.empty() && line.back() == L'\r') line.pop_back();
+                SetTextColor(dc, row == 0 ? RGB(255, 230, 0)
+                                          : RGB(0, 255, 100));
+                RECT rowRect{12, 8 + row * lineHeight,
+                             rect.right - 8, 8 + (row + 1) * lineHeight};
+                DrawTextW(dc, line.c_str(), -1, &rowRect,
+                          DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
+                offset = end + 1;
+                ++row;
+            }
+        }
+        SelectObject(dc, old);
+        DeleteObject(font);
+        EndPaint(hwnd, &ps);
+        return 0;
+    }
+    return DefWindowProcW(hwnd, msg, w, l);
 }
 static void RegisterCandidateWindow(){
  static std::once_flag once;std::call_once(once,[]{
@@ -175,29 +211,62 @@ class ModeButton final : public ITfLangBarItemButton, public ITfSource {
  void* clickContext=nullptr;
  void (*clickCallback)(void*)=nullptr;
  HICON MakeIcon() const {
+  constexpr int side=32;
+  BITMAPINFO bi{};
+  bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
+  bi.bmiHeader.biWidth=side;
+  bi.bmiHeader.biHeight=-side;
+  bi.bmiHeader.biPlanes=1;
+  bi.bmiHeader.biBitCount=32;
+  bi.bmiHeader.biCompression=BI_RGB;
+  void* pixels=nullptr;
   HDC screen=GetDC(nullptr);
   if(!screen)return nullptr;
+  HBITMAP color=CreateDIBSection(screen,&bi,DIB_RGB_COLORS,
+                                 &pixels,nullptr,0);
   HDC dc=CreateCompatibleDC(screen);
-  HBITMAP color=CreateCompatibleBitmap(screen,32,32);
-  HBITMAP mask=CreateBitmap(32,32,1,1,nullptr);
-  if(!dc||!color||!mask){if(dc)DeleteDC(dc);if(color)DeleteObject(color);if(mask)DeleteObject(mask);ReleaseDC(nullptr,screen);return nullptr;}
+  HBITMAP mask=CreateBitmap(side,side,1,1,nullptr);
+  if(!color||!dc||!mask||!pixels){
+   if(color)DeleteObject(color);
+   if(mask)DeleteObject(mask);
+   if(dc)DeleteDC(dc);
+   ReleaseDC(nullptr,screen);
+   return nullptr;
+  }
   auto old=(HBITMAP)SelectObject(dc,color);
-  RECT rect{0,0,32,32};
-  HBRUSH bg=CreateSolidBrush(english?RGB(52,95,165):RGB(26,125,95));
-  FillRect(dc,&rect,bg);DeleteObject(bg);
-  SetBkMode(dc,TRANSPARENT);SetTextColor(dc,RGB(255,255,255));
-  HFONT font=CreateFontW(-25,0,0,0,FW_BOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
-   OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,DEFAULT_QUALITY,DEFAULT_PITCH,L"Microsoft JhengHei UI");
-  HFONT oldFont=(HFONT)SelectObject(dc,font);
-  DrawTextW(dc,english?L"英":L"倉",1,&rect,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);
-  SelectObject(dc,oldFont);DeleteObject(font);SelectObject(dc,old);
-  DeleteDC(dc);ReleaseDC(nullptr,screen);
-  ICONINFO ii{};ii.fIcon=TRUE;ii.hbmColor=color;ii.hbmMask=mask;
-  HICON icon=CreateIconIndirect(&ii);
-  DeleteObject(color);DeleteObject(mask);
+  RECT rect{0,0,side,side};
+  PatBlt(dc,0,0,side,side,BLACKNESS);
+  SetBkMode(dc,TRANSPARENT);
+  SetTextColor(dc,english?RGB(255,255,255):RGB(255,230,0));
+  HFONT font=CreateFontW(-30,0,0,0,FW_BOLD,FALSE,FALSE,FALSE,
+      DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,
+      ANTIALIASED_QUALITY,DEFAULT_PITCH,L"Microsoft JhengHei");
+  auto oldFont=(HFONT)SelectObject(dc,font);
+  DrawTextW(dc,english?L"英":L"中",1,&rect,
+      DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX);
+  SelectObject(dc,oldFont);
+  DeleteObject(font);
+  GdiFlush();
+  // GDI does not populate alpha: derive coverage from glyph pixels.
+  auto data=static_cast<unsigned char*>(pixels);
+  for(int i=0;i<side*side;++i){
+   unsigned char* px=data+i*4;
+   unsigned char coverage=english?px[0]:px[1];
+   px[3]=coverage;
+   // Color channels are already premultiplied by coverage.
+  }
+  SelectObject(dc,old);
+  DeleteDC(dc);
+  ReleaseDC(nullptr,screen);
+  ICONINFO info{};
+  info.fIcon=TRUE;
+  info.hbmColor=color;
+  info.hbmMask=mask;
+  HICON icon=CreateIconIndirect(&info);
+  DeleteObject(color);
+  DeleteObject(mask);
   return icon;
- }
-public:
+ }public:
  ~ModeButton(){if(sink)sink->Release();}
  void SetEnglish(bool value){english=value;if(sink){HRESULT hr=sink->OnUpdate(TF_LBI_ICON|TF_LBI_TEXT);LogCommit(L"LangBar ModeIcon OnUpdate",hr);}}
  void SetClickHandler(void* context,void (*callback)(void*)){clickContext=context;clickCallback=callback;}
@@ -225,7 +294,7 @@ public:
  STDMETHODIMP InitMenu(ITfMenu*) override{return S_OK;}
  STDMETHODIMP OnMenuSelect(UINT) override{return S_OK;}
  STDMETHODIMP GetIcon(HICON* icon) override{if(!icon)return E_POINTER;*icon=MakeIcon();LogCommit(L"LangBar GetIcon",*icon?S_OK:E_OUTOFMEMORY);return *icon?S_OK:E_OUTOFMEMORY;}
- STDMETHODIMP GetText(BSTR* text) override{if(!text)return E_POINTER;*text=SysAllocString(english?L"英":L"倉");LogCommit(L"LangBar GetText",*text?S_OK:E_OUTOFMEMORY);return *text?S_OK:E_OUTOFMEMORY;}
+ STDMETHODIMP GetText(BSTR* text) override{if(!text)return E_POINTER;*text=SysAllocString(english?L"英":L"中");LogCommit(L"LangBar GetText",*text?S_OK:E_OUTOFMEMORY);return *text?S_OK:E_OUTOFMEMORY;}
  STDMETHODIMP AdviseSink(REFIID iid,IUnknown* unknown,DWORD* outCookie) override {
   if(!unknown||!outCookie)return E_POINTER;
   if(iid!=IID_ITfLangBarItemSink)return E_NOINTERFACE;
@@ -283,6 +352,126 @@ public:
  STDMETHODIMP DoEditSession(TfEditCookie) override;
 };
 
+static void AddJapaneseCandidates(const std::wstring& code,
+                                  std::vector<Entry>& items) {
+    static const struct { const wchar_t* code; const wchar_t* kana; }
+        kanaMap[] = {
+            {L"a", L"あ"},
+            {L"i", L"い"},
+            {L"u", L"う"},
+            {L"e", L"え"},
+            {L"o", L"お"},
+            {L"ka", L"か"},
+            {L"ki", L"き"},
+            {L"ku", L"く"},
+            {L"ke", L"け"},
+            {L"ko", L"こ"},
+            {L"sa", L"さ"},
+            {L"shi", L"し"},
+            {L"su", L"す"},
+            {L"se", L"せ"},
+            {L"so", L"そ"},
+            {L"ta", L"た"},
+            {L"chi", L"ち"},
+            {L"tsu", L"つ"},
+            {L"te", L"て"},
+            {L"to", L"と"},
+            {L"na", L"な"},
+            {L"ni", L"に"},
+            {L"nu", L"ぬ"},
+            {L"ne", L"ね"},
+            {L"no", L"の"},
+            {L"ha", L"は"},
+            {L"hi", L"ひ"},
+            {L"fu", L"ふ"},
+            {L"he", L"へ"},
+            {L"ho", L"ほ"},
+            {L"ma", L"ま"},
+            {L"mi", L"み"},
+            {L"mu", L"む"},
+            {L"me", L"め"},
+            {L"mo", L"も"},
+            {L"ya", L"や"},
+            {L"yu", L"ゆ"},
+            {L"yo", L"よ"},
+            {L"ra", L"ら"},
+            {L"ri", L"り"},
+            {L"ru", L"る"},
+            {L"re", L"れ"},
+            {L"ro", L"ろ"},
+            {L"wa", L"わ"},
+            {L"wo", L"を"},
+            {L"nn", L"ん"},
+            {L"ga", L"が"},
+            {L"gi", L"ぎ"},
+            {L"gu", L"ぐ"},
+            {L"ge", L"げ"},
+            {L"go", L"ご"},
+            {L"za", L"ざ"},
+            {L"ji", L"じ"},
+            {L"zu", L"ず"},
+            {L"ze", L"ぜ"},
+            {L"zo", L"ぞ"},
+            {L"da", L"だ"},
+            {L"de", L"で"},
+            {L"do", L"ど"},
+            {L"ba", L"ば"},
+            {L"bi", L"び"},
+            {L"bu", L"ぶ"},
+            {L"be", L"べ"},
+            {L"bo", L"ぼ"},
+            {L"pa", L"ぱ"},
+            {L"pi", L"ぴ"},
+            {L"pu", L"ぷ"},
+            {L"pe", L"ぺ"},
+            {L"po", L"ぽ"},
+            {L"kya", L"きゃ"},
+            {L"kyu", L"きゅ"},
+            {L"kyo", L"きょ"},
+            {L"sha", L"しゃ"},
+            {L"shu", L"しゅ"},
+            {L"sho", L"しょ"},
+            {L"cha", L"ちゃ"},
+            {L"chu", L"ちゅ"},
+            {L"cho", L"ちょ"},
+            {L"nya", L"にゃ"},
+            {L"nyu", L"にゅ"},
+            {L"nyo", L"にょ"},
+            {L"hya", L"ひゃ"},
+            {L"hyu", L"ひゅ"},
+            {L"hyo", L"ひょ"},
+            {L"mya", L"みゃ"},
+            {L"myu", L"みゅ"},
+            {L"myo", L"みょ"},
+            {L"rya", L"りゃ"},
+            {L"ryu", L"りゅ"},
+            {L"ryo", L"りょ"},
+            {L"gya", L"ぎゃ"},
+            {L"gyu", L"ぎゅ"},
+            {L"gyo", L"ぎょ"},
+            {L"ja", L"じゃ"},
+            {L"ju", L"じゅ"},
+            {L"jo", L"じょ"},
+            {L"bya", L"びゃ"},
+            {L"byu", L"びゅ"},
+            {L"byo", L"びょ"},
+            {L"pya", L"ぴゃ"},
+            {L"pyu", L"ぴゅ"},
+            {L"pyo", L"ぴょ"},
+        };
+    for (const auto& entry : kanaMap) {
+        if (code != entry.code) continue;
+        std::wstring hira = entry.kana;
+        std::wstring kata = hira;
+        for (auto& c : kata) {
+            if (c >= L'ぁ' && c <= L'ゖ') c += 0x60;
+        }
+        size_t at = (std::min)(size_t(2), items.size());
+        items.insert(items.begin() + at, {hira, code, 0});
+        items.insert(items.begin() + at + 1, {kata, code, 0});
+        break;
+    }
+}
 class TextService final : public ITfTextInputProcessorEx, public ITfKeyEventSink {
  LONG refs=1;
  ITfThreadMgr* mgr=nullptr;
@@ -301,11 +490,16 @@ class TextService final : public ITfTextInputProcessorEx, public ITfKeyEventSink
  void ShowPopup(){
   if(!popup)return;
   if(buffer.empty()){ShowWindow(popup,SW_HIDE);return;}
-  popupText=L"組字："+buffer+L"  "+Roots(buffer)+L"\r\n";
+  popupText=Roots(buffer)+L" "+buffer;
+  std::vector<Entry> kanaPreview;
+  AddJapaneseCandidates(buffer, kanaPreview);
+  if(kanaPreview.size()==2)
+   popupText+=L"("+kanaPreview[0].word+L")";
+  popupText+=L"\r\n";
   if(candidates.empty())popupText+=L"無候選字";
-  for(size_t i=page*9;i<candidates.size()&&i<(page+1)*9;++i)
-   popupText+=std::to_wstring(i-page*9+1)+L". "+candidates[i].word+L" "+Roots(candidates[i].code)+L"\r\n";
-  constexpr int popupWidth=350,popupHeight=265,gap=8;
+  for(size_t i=page*10;i<candidates.size()&&i<(page+1)*10;++i)
+   popupText+=std::to_wstring((i-page*10+1)%10)+L" "+candidates[i].word+L" "+Roots(candidates[i].code)+L"\r\n";
+  constexpr int popupWidth=440,popupHeight=450,gap=8;
   RECT caret{};bool located=false;
   if(caretContext && mgr){
    auto session=new CaretSession(caretContext);
@@ -339,7 +533,7 @@ class TextService final : public ITfTextInputProcessorEx, public ITfKeyEventSink
    pos.x=(std::max)(work.left,(std::min)(pos.x,work.right-popupWidth));
    pos.y=(std::max)(work.top,(std::min)(pos.y,work.bottom-popupHeight));
   }
-  SetWindowPos(popup,HWND_TOPMOST,pos.x,pos.y,350,265,SWP_NOACTIVATE|SWP_SHOWWINDOW);
+  SetWindowPos(popup,HWND_TOPMOST,pos.x,pos.y,440,450,SWP_NOACTIVATE|SWP_SHOWWINDOW);
   InvalidateRect(popup,nullptr,TRUE);
  }
  void Update() {
@@ -367,12 +561,15 @@ class TextService final : public ITfTextInputProcessorEx, public ITfKeyEventSink
   if(englishMode)return false;
   if((GetKeyState(VK_CONTROL)&0x8000)||(GetKeyState(VK_MENU)&0x8000))return false;
   if((vk==VK_OEM_1||vk==VK_OEM_COMMA||vk==VK_OEM_PERIOD) && (GetKeyState(VK_SHIFT)&0x8000))return true;
-  if(GetKeyState(VK_SHIFT)&0x8000)return (vk=='1'||vk==VK_OEM_2)&&Punctuation(vk)!=0;
+  if(GetKeyState(VK_SHIFT)&0x8000) {
+     if(vk=='Z' && !buffer.empty())return true;
+     return (vk=='1'||vk==VK_OEM_2)&&Punctuation(vk)!=0;
+    }
   if(Punctuation(vk))return true;
-  if(vk>='A'&&vk<='Y')return true;
+  if(vk>='A'&&vk<='Z')return true;
   if(buffer.empty())return false;
   return vk==VK_SPACE||vk==VK_RETURN||vk==VK_ESCAPE||vk==VK_BACK||
-   vk==VK_NEXT||vk==VK_PRIOR||(vk>='1'&&vk<='9');
+   vk==VK_NEXT||vk==VK_PRIOR||(vk>='0'&&vk<='9');
  }
  void Commit(ITfContext* ctx,const std::wstring& word) {
   if(!ctx||!mgr||word.empty()) return;
@@ -441,7 +638,7 @@ public:
   LoadDictionary();
   RegisterCandidateWindow();
   popup=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE|WS_EX_TOPMOST,
-   L"CangjieTSFPopup",L"",WS_POPUP|WS_BORDER,0,0,350,265,nullptr,nullptr,g_module,&popupText);
+   L"CangjieTSFPopup",L"",WS_POPUP|WS_BORDER,0,0,440,450,nullptr,nullptr,g_module,&popupText);
   ITfKeystrokeMgr* keys=nullptr;
   HRESULT hr=mgr->QueryInterface(IID_PPV_ARGS(&keys));
   LogCommit(L"KeystrokeMgr QueryInterface",hr);
@@ -538,7 +735,7 @@ public:
   if(wchar_t mark=Punctuation(vk)){
    std::wstring result;
    if(!buffer.empty()&&!candidates.empty()){
-    size_t idx=page*9;
+    size_t idx=page*10;
     if(idx>=candidates.size())idx=0;
     result=candidates[idx].word;
    }
@@ -546,16 +743,30 @@ public:
    Commit(ctx,result);
    Clear();return S_OK;
   }
-  if(vk>='A'&&vk<='Y'){
+  if (vk == 'Z' && !buffer.empty()) {
+   std::wstring romaji = buffer;
+   // z can begin a syllable, as in zu; only a valid complete
+   // syllable followed by z/Z triggers kana conversion.
+   std::vector<Entry> kana;
+   AddJapaneseCandidates(romaji, kana);
+   if (kana.size() == 2) {
+    bool katakana = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
+    Commit(ctx, kana[katakana ? 1 : 0].word);
+    Clear();
+    return S_OK;
+   }
+  }
+  if(vk>='A'&&vk<='Z'){
    if(buffer.size()<5)buffer+=wchar_t(L'a'+vk-'A');
    Update();return S_OK;
   }
   if(vk==VK_ESCAPE){Clear();wchar_t host[MAX_PATH]{};GetModuleFileNameW(nullptr,host,MAX_PATH);const wchar_t* exe=wcsrchr(host,L'\\');exe=exe?exe+1:host;if(_wcsicmp(exe,L"gvim.exe")==0 && !englishMode)ToggleEnglish();return S_OK;}
   if(vk==VK_BACK){if(!buffer.empty())buffer.pop_back();Update();return S_OK;}
-  if(vk==VK_NEXT){if((page+1)*9<candidates.size())++page;ShowPopup();return S_OK;}
+  if(vk==VK_NEXT){if((page+1)*10<candidates.size())++page;ShowPopup();return S_OK;}
   if(vk==VK_PRIOR){if(page)--page;ShowPopup();return S_OK;}
-  size_t index=page*9;
+  size_t index=page*10;
   if(vk>='1'&&vk<='9')index+=vk-'1';
+  if(vk=='0')index+=9;
   if(index<candidates.size())Commit(ctx,candidates[index].word);
   Clear();return S_OK;
  }
